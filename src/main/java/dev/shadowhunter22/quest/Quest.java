@@ -11,39 +11,56 @@ import dev.shadowhunter22.QuestMod;
 import dev.shadowhunter22.quest.predicate.QuestCondition;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.codec.RegistryCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
-// probably can be a record lol
+import org.jspecify.annotations.Nullable;
+
+@SuppressWarnings("OptionalUsedAsFieldOrParameterType")
 public class Quest {
 	public static Codec<Quest> CODEC = RecordCodecBuilder.create(instance ->
 			instance.group(
 					Codec.STRING.fieldOf("name").forGetter(Quest::getName),
 					Codec.STRING.fieldOf("description").forGetter(Quest::getDescription),
-					Identifier.CODEC.fieldOf("reward_item").forGetter(quest -> BuiltInRegistries.ITEM.getKey(quest.rewardItem)),
+					RegistryCodecs.holder(Registries.ITEM).fieldOf("reward_item").forGetter(Quest::getRewardItem),
+					Identifier.CODEC.optionalFieldOf("previous").forGetter(quest -> Optional.ofNullable(quest.previousQuest)),
+					Identifier.CODEC.optionalFieldOf("next").forGetter(quest -> Optional.ofNullable(quest.nextQuest)),
 					QuestCondition.CODEC.fieldOf("completion_condition").forGetter(Quest::getCompletionCondition)
 			).apply(instance, Quest::new)
 	);
 
 	public static final Identifier DUNGEON = QuestMod.id("dungeon");
+	public static final Identifier CREATURE_OF_THE_LIGHT = QuestMod.id("creature_of_the_light");
+	public static final Identifier THE_SUNKEN_FORGE = QuestMod.id("the_sunken_forge");
+	public static final Identifier THE_DECAYING_CHAPEL = QuestMod.id("the_decaying_chapel");
 
 	private final String name;
 	private final String description;
-	private final Item rewardItem;
+	private final Holder<Item> rewardItem;
+	@Nullable private final Identifier previousQuest;
+	@Nullable private final Identifier nextQuest;
 	private final QuestCondition completionCondition;
 
-	public Quest(String name, String description, Identifier rewardItem, QuestCondition completionCondition) {
+	public Quest(
+			String name,
+			String description,
+			Holder<Item> rewardItem,
+			Optional<Identifier> previousQuest,
+			Optional<Identifier> nextQuest,
+			QuestCondition completionCondition
+	) {
 		this.name = name;
 		this.description = description;
-
-		Optional<Holder.Reference<Item>> itemReference = BuiltInRegistries.ITEM.get(rewardItem);
-
-		this.rewardItem = itemReference.map(Holder.Reference::value).orElse(Items.AIR);
+		this.rewardItem = rewardItem;
+		this.previousQuest = previousQuest.orElse(null);
+		this.nextQuest = nextQuest.orElse(null);
 		this.completionCondition = completionCondition;
 	}
 
@@ -55,8 +72,16 @@ public class Quest {
 		return this.description;
 	}
 
-	public Item getRewardItem() {
+	public Holder<Item> getRewardItem() {
 		return this.rewardItem;
+	}
+
+	public @Nullable Quest getPreviousQuest(RegistryAccess registryAccess) {
+		return QuestLookup.lookup(registryAccess, this.previousQuest);
+	}
+
+	public @Nullable Quest getNextQuest(RegistryAccess registryAccess) {
+		return QuestLookup.lookup(registryAccess, this.nextQuest);
 	}
 
 	public QuestCondition getCompletionCondition() {

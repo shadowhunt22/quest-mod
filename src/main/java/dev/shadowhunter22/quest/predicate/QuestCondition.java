@@ -6,6 +6,10 @@
 package dev.shadowhunter22.quest.predicate;
 
 import dev.shadowhunter22.quest.QuestContext;
+import dev.shadowhunter22.quest.Story;
+
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 
 import com.mojang.serialization.Codec;
 
@@ -14,6 +18,10 @@ public interface QuestCondition {
 			.dispatch("type", QuestCondition::type, QuestPredicateType::codec);
 
 	boolean test(QuestContext questContext);
+
+	default boolean onItemUse(Story story, ItemStack stack, BlockState state) {
+		return false;
+	}
 
 	QuestPredicateType<?> type();
 }

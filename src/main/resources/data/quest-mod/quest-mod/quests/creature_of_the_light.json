@@ -2,6 +2,8 @@
     "name": "Creature of the Light",
     "description": "When the party approaches this creature, they inquire about a folklore item.  The creature responds in a foreign tongue, unknown to any man of this world.  Upon inspecting their Quest Books, they learn of an item that can help them talk to this creature and secure the folklore item needed to help them in their adventure.  After acquiring this item, they have to fight this creature to prove they are worthy of such an item.",
     "reward_item": "minecraft:diamond",
+    "previous": "quest-mod:dungeon",
+    "next": "quest-mod:the_sunken_forge",
     "completion_condition": {
         "type": "quest-mod:killed_entity",
         "entity": "minecraft:zombie"

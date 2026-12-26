@@ -7,12 +7,11 @@ package dev.shadowhunter22.server.commands;
 
 import dev.shadowhunter22.QuestMod;
 import dev.shadowhunter22.quest.Quest;
+import dev.shadowhunter22.quest.QuestLookup;
 import dev.shadowhunter22.quest.Story;
-import dev.shadowhunter22.registry.ModRegistryKeys;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.Level;
@@ -41,10 +40,7 @@ public class QuestCommand {
 			return 0;
 		}
 
-		Quest quest = level.registryAccess().lookupOrThrow(ModRegistryKeys.QUESTS)
-				.get(Quest.DUNGEON)
-				.map(Holder::value)
-				.orElse(null);
+		Quest quest = QuestLookup.lookup(level.registryAccess(), Quest.DUNGEON);
 
 		if (quest == null) {
 			context.getSource().sendFailure(Component.literal("Couldn't find the 'Dungeon' quest"));

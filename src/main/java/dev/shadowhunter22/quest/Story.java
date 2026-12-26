@@ -15,7 +15,9 @@ import java.util.UUID;
 import dev.shadowhunter22.QuestMod;
 import dev.shadowhunter22.party.PartyMember;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
@@ -25,12 +27,14 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import org.jspecify.annotations.Nullable;
 
+@SuppressWarnings("OptionalUsedAsFieldOrParameterType")
 public class Story extends SavedData {
 	public static final Codec<Story> CODEC = RecordCodecBuilder.create(instance ->
 			instance.group(
 				Codec.list(PartyMember.CODEC).fieldOf("party_members").forGetter(Story::getPartyMembers),
 				Codec.unboundedMap(Identifier.CODEC, Quest.CODEC).fieldOf("quests").forGetter(Story::getQuests),
-				Quest.CODEC.optionalFieldOf("current_quest").forGetter(story -> Optional.ofNullable(story.currentQuest))
+				Quest.CODEC.optionalFieldOf("current_quest").forGetter(story -> Optional.ofNullable(story.currentQuest)),
+				Codec.INT.optionalFieldOf("current_quest_progress", 0).forGetter(Story::getCurrentQuestProgress)
 			).apply(instance, Story::new)
 	);
 
@@ -39,17 +43,19 @@ public class Story extends SavedData {
 	);
 
 	@Nullable private Quest currentQuest;
+	int currentQuestProgress;
 	private final List<PartyMember> partyMembers;
 	private final Map<Identifier, Quest> quests;
 
-	public Story(List<PartyMember> partyMembers, Map<Identifier, Quest> quests, Optional<Quest> currentQuest) {
+	public Story(List<PartyMember> partyMembers, Map<Identifier, Quest> quests, Optional<Quest> currentQuest, int currentQuestProgress) {
 		this.partyMembers = new ArrayList<>(partyMembers);
 		this.quests = new HashMap<>(quests);
 		this.currentQuest = currentQuest.orElse(null);
+		this.currentQuestProgress = currentQuestProgress;
 	}
 
 	public static Story createDefault() {
-		return new Story(new ArrayList<>(), new HashMap<>(), Optional.empty());
+		return new Story(new ArrayList<>(), new HashMap<>(), Optional.empty(), 0);
 	}
 
 	public void addPartyMember(Player player) {
@@ -100,6 +106,14 @@ public class Story extends SavedData {
 		this.setDirty();
 	}
 
+	public int getCurrentQuestProgress() {
+		return this.currentQuestProgress;
+	}
+
+	public void incrementCurrentQuestProgress() {
+		this.currentQuestProgress += 1;
+	}
+
 	public boolean hasPartyMember(Player executingPlayer) {
 		return this.partyMembers
 				.stream()
@@ -111,6 +125,16 @@ public class Story extends SavedData {
 			boolean completed = this.currentQuest.getCompletionCondition().test(context);
 
 			if (completed) {
+				this.currentQuestProgress = 0;
+
+				for (ServerPlayer player : context.level().players()) {
+					player.sendSystemMessage(
+							Component.literal("The party completed the " + this.currentQuest.getName() + " Quest!")
+					);
+				}
+
+				this.currentQuest = this.currentQuest.getNextQuest(context.level().registryAccess());
+
 				this.setDirty();
 
 				System.out.println("boo yeah!");

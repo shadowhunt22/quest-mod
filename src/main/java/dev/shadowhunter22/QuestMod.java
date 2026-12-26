@@ -5,6 +5,7 @@
 
 package dev.shadowhunter22;
 
+import dev.shadowhunter22.quest.Quest;
 import dev.shadowhunter22.quest.QuestContext;
 import dev.shadowhunter22.quest.Story;
 import dev.shadowhunter22.quest.predicate.QuestPredicateType;
@@ -15,10 +16,13 @@ import dev.shadowhunter22.server.commands.QuestCommand;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents;
-import net.fabricmc.fabric.api.event.player.PlayerPickItemEvents;
+import net.fabricmc.fabric.api.event.player.BlockEvents;
 
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,10 +42,48 @@ public class QuestMod implements ModInitializer {
 					QuestCommand.register(dispatcher);
 		});
 
+		// TODO: MOVE EVENTS TO THEIR OWN PACKAGE
+
 		ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register((level, entity, killedEntity, damageSource) -> {
 			Story story = getSavedStoryData(level.getServer());
 
 			story.evaluateCurrentQuest(new QuestContext(level, story, entity, killedEntity));
+		});
+
+		BlockEvents.USE_ITEM_ON.register((stack, state, level, pos, player, interactionHand, blockHitResult) -> {
+			if (level.isClientSide() || interactionHand != InteractionHand.MAIN_HAND) {
+				return null;
+			}
+
+			if (stack.isEmpty()) {
+				return null;
+			}
+
+			MinecraftServer server = level.getServer();
+
+			if (server == null) {
+				return null;
+			}
+
+			Story story = getSavedStoryData(server);
+			Quest quest = story.getCurrentQuest();
+
+			if (quest != null) {
+				boolean itemBlockMatch = quest.getCompletionCondition().onItemUse(story, stack, state);
+
+				if (itemBlockMatch) {
+					if (!player.isCreative()) {
+						stack.shrink(1);
+					}
+
+					story.incrementCurrentQuestProgress();
+					story.evaluateCurrentQuest(new QuestContext((ServerLevel) level, story, player, null));
+
+					return InteractionResult.SUCCESS_SERVER;
+				}
+			}
+
+			return null;
 		});
 
 		LOGGER.info("Successfully loaded {}!", MOD_ID);

@@ -2,6 +2,8 @@
     "name": "The Decaying Chapel",
     "description": "As the party steps through the ruined nave, each traveler hears whispers from the walls, repeating old rumors and doubts about the friends standing beside them. To claim the Charm, they must endure the chapel's silence and prove their trust still holds.",
     "reward_item": "minecraft:dirt",
+    "previous": "quest-mod:the_sunken_forge",
+    "next": "quest-mod:the_decaying_chapel",
     "completion_condition": {
         "type": "quest-mod:killed_entity",
         "entity": "minecraft:zombie"

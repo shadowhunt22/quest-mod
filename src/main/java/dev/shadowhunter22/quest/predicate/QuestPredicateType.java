@@ -23,6 +23,10 @@ public record QuestPredicateType<T extends QuestCondition>(MapCodec<T> codec) {
 			"killed_entity", new QuestPredicateType<>(QuestKilledEntityPredicate.CODEC)
 	);
 
+	public static final QuestPredicateType<QuestUseItemOnPredicate> USE_ITEM_ON = register(
+			"use_item_on", new QuestPredicateType<>(QuestUseItemOnPredicate.CODEC)
+	);
+
 	public static <T extends QuestCondition> QuestPredicateType<T> register(String id, QuestPredicateType<T> type) {
 		return Registry.register(QuestPredicateType.REGISTRY, QuestMod.id(id), type);
 	}
