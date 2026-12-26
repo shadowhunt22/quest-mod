@@ -1,0 +1,28 @@
+//
+// Copyright (c) 2026 by ShadowHunter22. All rights reserved.
+// See LICENSE file in the project root for details.
+//
+
+package dev.shadowhunter22;
+
+import net.fabricmc.api.ModInitializer;
+
+import net.minecraft.resources.Identifier;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class QuestMod implements ModInitializer {
+	public static final String MOD_ID = "quest-mod";
+
+	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+	@Override
+	public void onInitialize() {
+		LOGGER.info("Successfully loaded {}!", MOD_ID);
+	}
+
+	public static Identifier id(String path) {
+		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+	}
+}

@@ -1,0 +1,38 @@
+{
+	"schemaVersion": 1,
+	"id": "quest-mod",
+	"version": "${version}",
+	"name": "quest-mod",
+	"description": "This is an example description! Tell everyone what your mod is about!",
+	"authors": [
+		"ShadowHunter22"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/",
+		"sources": "https://github.com/FabricMC/fabric-example-mod"
+	},
+	"license": "ARR",
+	"icon": "assets/quest-mod/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.shadowhunter22.QuestMod"
+		],
+		"client": [
+			"dev.shadowhunter22.client.QuestModClient"
+		]
+	},
+	"mixins": [
+		"quest-mod.mixins.json",
+		{
+			"config": "quest-mod.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4.1",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
