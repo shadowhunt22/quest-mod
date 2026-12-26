@@ -5,9 +5,12 @@
 
 package dev.shadowhunter22;
 
+import dev.shadowhunter22.quest.Story;
+
 import net.fabricmc.api.ModInitializer;
 
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +23,12 @@ public class QuestMod implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		LOGGER.info("Successfully loaded {}!", MOD_ID);
+	}
+
+	// move somewhere else later
+
+	public static Story getSavedStoryData(MinecraftServer server) {
+		return server.getDataStorage().computeIfAbsent(Story.TYPE);
 	}
 
 	public static Identifier id(String path) {
