@@ -1,0 +1,9 @@
+{
+    "name": "The Sunken Forge",
+    "description": "An old man, trusted forger for the aging monarch.  Banished to the Nether for unknown reasons.  In search of what they need to do next, the party traverses the Nether looking for clues.  During their adventure, they come across small structures that carry fragments.  Eventually they come across the old man.  Sensing what items they have, the old man offers to forge the hammer, knowing it will aid them on their quest",
+    "reward_item": "minecraft:diamond_sword",
+    "completion_condition": {
+        "type": "quest-mod:killed_entity",
+        "entity": "minecraft:zombie"
+    }
+}

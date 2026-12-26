@@ -30,7 +30,7 @@ public class Story extends SavedData {
 			instance.group(
 				Codec.list(PartyMember.CODEC).fieldOf("party_members").forGetter(Story::getPartyMembers),
 				Codec.unboundedMap(Identifier.CODEC, Quest.CODEC).fieldOf("quests").forGetter(Story::getQuests),
-				Quest.CODEC.optionalFieldOf("current_quest").forGetter(story -> story.currentQuest)
+				Quest.CODEC.optionalFieldOf("current_quest").forGetter(story -> Optional.ofNullable(story.currentQuest))
 			).apply(instance, Story::new)
 	);
 
@@ -38,18 +38,18 @@ public class Story extends SavedData {
 			QuestMod.id("story"), Story::createDefault, CODEC, null
 	);
 
-	private Optional<Quest> currentQuest;
+	@Nullable private Quest currentQuest;
 	private final List<PartyMember> partyMembers;
 	private final Map<Identifier, Quest> quests;
 
 	public Story(List<PartyMember> partyMembers, Map<Identifier, Quest> quests, Optional<Quest> currentQuest) {
-		this.partyMembers = new  ArrayList<>(partyMembers);
-		this.quests = new  HashMap<>(quests);
-		this.currentQuest = currentQuest;
+		this.partyMembers = new ArrayList<>(partyMembers);
+		this.quests = new HashMap<>(quests);
+		this.currentQuest = currentQuest.orElse(null);
 	}
 
 	public static Story createDefault() {
-		return new Story(new ArrayList<>(), new HashMap<>(),  Optional.empty());
+		return new Story(new ArrayList<>(), new HashMap<>(), Optional.empty());
 	}
 
 	public void addPartyMember(Player player) {
@@ -91,11 +91,11 @@ public class Story extends SavedData {
 	}
 
 	public @Nullable Quest getCurrentQuest() {
-		return this.currentQuest.orElse(null);
+		return this.currentQuest;
 	}
 
 	public void setCurrentQuest(Quest quest) {
-		this.currentQuest = Optional.of(quest);
+		this.currentQuest = quest;
 
 		this.setDirty();
 	}
@@ -104,5 +104,17 @@ public class Story extends SavedData {
 		return this.partyMembers
 				.stream()
 				.anyMatch(member -> member.id().equals(executingPlayer.getUUID()));
+	}
+
+	public void evaluateCurrentQuest(QuestContext context) {
+		if (this.currentQuest != null) {
+			boolean completed = this.currentQuest.getCompletionCondition().test(context);
+
+			if (completed) {
+				this.setDirty();
+
+				System.out.println("boo yeah!");
+			}
+		}
 	}
 }

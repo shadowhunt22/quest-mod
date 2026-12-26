@@ -5,14 +5,21 @@
 
 package dev.shadowhunter22.server.commands;
 
+import dev.shadowhunter22.QuestMod;
+import dev.shadowhunter22.quest.Quest;
+import dev.shadowhunter22.quest.Story;
+import dev.shadowhunter22.registry.ModRegistryKeys;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.Level;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 public class QuestCommand {
 	public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -23,7 +30,29 @@ public class QuestCommand {
 	}
 
 	private static int startQuestCommand(final CommandContext<CommandSourceStack> context) {
-		// TODO: IMPLEMENT QUESTS AND START IT!
+		MinecraftServer server = context.getSource().getServer();
+		Level level = context.getSource().getLevel();
+
+		Story story = QuestMod.getSavedStoryData(server);
+
+		if (story.getPartyMembers().isEmpty()) {
+			context.getSource().sendFailure(Component.literal("Failed to start quest: party is empty!"));
+
+			return 0;
+		}
+
+		Quest quest = level.registryAccess().lookupOrThrow(ModRegistryKeys.QUESTS)
+				.get(Quest.DUNGEON)
+				.map(Holder::value)
+				.orElse(null);
+
+		if (quest == null) {
+			context.getSource().sendFailure(Component.literal("Couldn't find the 'Dungeon' quest"));
+
+			return 0;
+		}
+
+		story.setCurrentQuest(quest);
 
 		return Command.SINGLE_SUCCESS;
 	}

@@ -1,0 +1,9 @@
+{
+    "name": "Dungeon",
+    "description": "Despite the coldness of opening, the travelers enter the dungeon through a hole leading straight down into the dungeon. Upon landing on water at the bottom, the hole is sealed, leaving it impossible for the travelers to escape.",
+    "reward_item": "minecraft:diamond_block",
+    "completion_condition": {
+        "type": "quest-mod:killed_entity",
+        "entity": "minecraft:zombie"
+    }
+}
