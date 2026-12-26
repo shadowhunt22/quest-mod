@@ -25,7 +25,7 @@ public record QuestUseItemOnPredicate(Holder<Item> item, Holder<Block> block, in
 		instance.group(
 				RegistryCodecs.holder(Registries.ITEM).fieldOf("using").forGetter(QuestUseItemOnPredicate::item),
 				RegistryCodecs.holder(Registries.BLOCK).fieldOf("on").forGetter(QuestUseItemOnPredicate::block),
-				Codec.intRange(1, 999).fieldOf("required_count").forGetter(QuestUseItemOnPredicate::target)
+				Codec.intRange(1, 999).fieldOf("target").forGetter(QuestUseItemOnPredicate::target)
 		).apply(instance, QuestUseItemOnPredicate::new)
 	);
 

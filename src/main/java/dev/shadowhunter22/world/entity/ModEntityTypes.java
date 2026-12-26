@@ -1,0 +1,39 @@
+//
+// Copyright (c) 2026 by ShadowHunter22. All rights reserved.
+// See LICENSE file in the project root for details.
+//
+
+package dev.shadowhunter22.world.entity;
+
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+
+public class ModEntityTypes {
+	public static final EntityType<Orb> ORB = register(
+			ModEntityTypeIds.ORB,
+			EntityType.Builder.of(Orb::new, MobCategory.MISC)
+					.noLootTable()
+					.sized(0.5f, 0.5f),
+			Orb.createAttributes()
+	);
+
+	private static <T extends LivingEntity> EntityType<T> register(ResourceKey<EntityType<?>> key, EntityType.Builder<T> builder) {
+		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, builder.build(key));
+	}
+
+	private static <T extends LivingEntity> EntityType<T> register(final ResourceKey<EntityType<?>> id, final EntityType.Builder<T> builder, AttributeSupplier.Builder attributes) {
+		EntityType<T> entityType = register(id, builder);
+		FabricDefaultAttributeRegistry.register(entityType, attributes);
+
+		return entityType;
+	}
+
+	public static void initialize() {}
+}
