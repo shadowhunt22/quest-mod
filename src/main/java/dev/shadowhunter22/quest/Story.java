@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 import dev.shadowhunter22.QuestMod;
 import dev.shadowhunter22.party.PartyMember;
@@ -28,7 +29,7 @@ public class Story extends SavedData {
 	public static final Codec<Story> CODEC = RecordCodecBuilder.create(instance ->
 			instance.group(
 				Codec.list(PartyMember.CODEC).fieldOf("party_members").forGetter(Story::getPartyMembers),
-				Codec.unboundedMap(Identifier.CODEC, Quest.CODEC).fieldOf("party_members").forGetter(Story::getQuests),
+				Codec.unboundedMap(Identifier.CODEC, Quest.CODEC).fieldOf("quests").forGetter(Story::getQuests),
 				Quest.CODEC.optionalFieldOf("current_quest").forGetter(story -> story.currentQuest)
 			).apply(instance, Story::new)
 	);
@@ -42,8 +43,8 @@ public class Story extends SavedData {
 	private final Map<Identifier, Quest> quests;
 
 	public Story(List<PartyMember> partyMembers, Map<Identifier, Quest> quests, Optional<Quest> currentQuest) {
-		this.partyMembers = partyMembers;
-		this.quests = quests;
+		this.partyMembers = new  ArrayList<>(partyMembers);
+		this.quests = new  HashMap<>(quests);
 		this.currentQuest = currentQuest;
 	}
 
@@ -53,20 +54,36 @@ public class Story extends SavedData {
 
 	public void addPartyMember(Player player) {
 		this.partyMembers.add(
-				new PartyMember(player.getGameProfile().name(), player.getUUID(), null, PartyMember.Role.UNASSIGNED)
+				new PartyMember(player.getGameProfile().name(), player.getUUID(), Optional.empty(), PartyMember.Role.UNASSIGNED)
 		);
-
-		this.setDirty();
-	}
-
-	public void removePartyMember(Player player) {
-		this.partyMembers.removeIf(member -> member.id().equals(player.getUUID()));
 
 		this.setDirty();
 	}
 
 	public List<PartyMember> getPartyMembers() {
 		return this.partyMembers;
+	}
+
+	public boolean removePartyMember(Player player) {
+		return removePartyMember(player.getUUID());
+	}
+
+	public boolean removePartyMember(UUID id) {
+		boolean removed = this.partyMembers.removeIf(m -> m.id().equals(id));
+
+		if (removed) {
+			this.setDirty();
+
+			return true;
+		}
+
+		return false;
+	}
+
+	public void disbandParty() {
+		this.partyMembers.clear();
+
+		this.setDirty();
 	}
 
 	public Map<Identifier, Quest> getQuests() {
@@ -81,5 +98,11 @@ public class Story extends SavedData {
 		this.currentQuest = Optional.of(quest);
 
 		this.setDirty();
+	}
+
+	public boolean hasPartyMember(Player executingPlayer) {
+		return this.partyMembers
+				.stream()
+				.anyMatch(member -> member.id().equals(executingPlayer.getUUID()));
 	}
 }

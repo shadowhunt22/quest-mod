@@ -6,8 +6,11 @@
 package dev.shadowhunter22;
 
 import dev.shadowhunter22.quest.Story;
+import dev.shadowhunter22.server.commands.PartyCommand;
+import dev.shadowhunter22.server.commands.QuestCommand;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -22,6 +25,11 @@ public class QuestMod implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		CommandRegistrationCallback.EVENT.register((dispatcher, _, _) -> {
+					PartyCommand.register(dispatcher);
+					QuestCommand.register(dispatcher);
+		});
+
 		LOGGER.info("Successfully loaded {}!", MOD_ID);
 	}
 
