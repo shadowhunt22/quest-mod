@@ -5,6 +5,7 @@
 
 package dev.shadowhunter22.world.entity;
 
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -47,5 +48,20 @@ public abstract class AnchoredLivingEntity extends LivingEntity {
 	@Override
 	public boolean causeFallDamage(double fallDistance, float damageModifier, DamageSource damageSource) {
 		return false;
+	}
+
+	@Override
+	public void makePoofParticles() {
+
+	}
+
+	@Override
+	protected @Nullable SoundEvent getHurtSound(DamageSource source) {
+		return null;
+	}
+
+	@Override
+	protected @Nullable SoundEvent getDeathSound() {
+		return null;
 	}
 }

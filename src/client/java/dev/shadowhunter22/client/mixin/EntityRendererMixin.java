@@ -42,8 +42,7 @@ public class EntityRendererMixin {
 
 		Vec3 pos = entity.getPosition(partialTicks);
 
-		int dynamicLightLevel = LightManager.getLightLevelAtPos(pos.x(), pos.y(), pos.z());
-		int dynamicSmoothLightLevel = Math.clamp(Math.round(dynamicLightLevel * 16), 0, MAX_SMOOTH_LIGHT_LEVEL);
+		int dynamicSmoothLightLevel = LightManager.getLightLevelAtPos(pos.x(), pos.y(), pos.z());
 
 		if (vanillaLight > dynamicSmoothLightLevel) {
 			return original;

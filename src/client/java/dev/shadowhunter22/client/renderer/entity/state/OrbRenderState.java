@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 public class OrbRenderState extends LivingEntityRenderState {
 	public float health;
 	public float maxHealth;
+	public float deathOpacityTime;
 
 	public void setHealth(float health) {
 		this.health = health;

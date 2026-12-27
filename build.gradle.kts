@@ -18,7 +18,6 @@ loom {
 	runs {
 		configureEach {
 			mixinAgent = true
-			jvmArguments.add("-XX:+AllowEnhancedClassRedefinition")
 		}
 	}
 }

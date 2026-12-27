@@ -12,6 +12,7 @@ import dev.shadowhunter22.quest.predicate.QuestPredicateType;
 import dev.shadowhunter22.registry.ModRegistries;
 import dev.shadowhunter22.server.commands.PartyCommand;
 import dev.shadowhunter22.server.commands.QuestCommand;
+import dev.shadowhunter22.sounds.ModSounds;
 import dev.shadowhunter22.world.entity.type.ModEntityTypes;
 
 import net.fabricmc.api.ModInitializer;
@@ -38,6 +39,7 @@ public class QuestMod implements ModInitializer {
 		ModRegistries.initialize();
 		QuestPredicateType.initialize();
 		ModEntityTypes.initialize();
+		ModSounds.initialize();
 
 		CommandRegistrationCallback.EVENT.register((dispatcher, _, _) -> {
 					PartyCommand.register(dispatcher);

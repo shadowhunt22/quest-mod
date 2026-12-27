@@ -1,0 +1,8 @@
+{
+    "entity.orb.breaking": {
+        "subtitle": "subtitles.quest-mod.entity.orb.breaking",
+        "sounds": [
+            "quest-mod:entity/orb/breaking"
+        ]
+    }
+}

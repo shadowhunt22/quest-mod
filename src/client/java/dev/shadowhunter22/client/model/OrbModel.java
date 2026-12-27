@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 public class OrbModel<S extends OrbRenderState> extends EntityModel<S> {
 	public OrbModel(ModelPart root) {
-		super(root, RenderTypes::entityCutout);
+		super(root, RenderTypes::entityTranslucentCull);
 	}
 
 	public static LayerDefinition getTexturedModelData() {

@@ -5,6 +5,10 @@
 
 package dev.shadowhunter22.world.entity;
 
+import dev.shadowhunter22.sounds.ModSounds;
+
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -16,24 +20,55 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public class Orb extends AnchoredLivingEntity implements LightSource {
+	private double anchorY = 0.0;
+	private boolean hasAnchor = false;
+
 	public Orb(EntityType<? extends LivingEntity> type, Level level) {
 		super(type, level);
 
 		this.setNoGravity(true);
-		this.noPhysics = true;
 	}
 
 	@Override
 	public void tick() {
-		double targetY = this.getY() + Math.sin((this.tickCount + 3) * 2) * 0.75;
-		double dy = targetY - this.getY();
-
-		Vec3 motion = this.getDeltaMovement();
-		this.setDeltaMovement(motion.x(), dy, motion.z());
-
 		super.tick();
 
-		this.resetFallDistance();
+		if (!this.hasAnchor) {
+			this.anchorY = this.getY();
+			this.hasAnchor = true;
+		}
+
+		if (this.deathTime == 0) {
+			double targetY = this.anchorY + Math.sin((this.tickCount + 3) * 0.1) * 0.45;
+			double dy = targetY - this.getY();
+
+			this.setDeltaMovement(0, dy, 0);
+		} else {
+			this.setDeltaMovement(0, 0, 0);
+		}
+	}
+
+	@Override
+	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+		// TODO: POLISH
+		this.playBreakingSound();
+
+		return super.hurtServer(level, source, damage);
+	}
+
+	private void playBreakingSound() {
+		this.playSound(ModSounds.ORB_BREAKING, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+	}
+
+	@Override
+	protected void tickDeath() {
+		this.deathTime++;
+
+		if (this.deathTime >= 40 && !this.level().isClientSide() && !this.isRemoved()) {
+			this.level().broadcastEntityEvent(this, (byte)60);
+
+			this.remove(Entity.RemovalReason.KILLED);
+		}
 	}
 
 	@Override
@@ -48,7 +83,7 @@ public class Orb extends AnchoredLivingEntity implements LightSource {
 			return 10;
 		}
 
-		return 8;
+		return this.getHealth() <= 0.0 ? 0 : 8;
 	}
 
 	@Override

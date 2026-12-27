@@ -37,6 +37,7 @@ public class OrbRenderer extends LivingEntityRenderer<Orb, OrbRenderState, OrbMo
 		state.setHealth(entity.getHealth());
 		state.setMaxHealth(entity.getMaxHealth());
 		state.hasRedOverlay = false;
+		state.deathOpacityTime = state.deathTime;
 		state.deathTime = 0;
 	}
 
@@ -66,6 +67,23 @@ public class OrbRenderer extends LivingEntityRenderer<Orb, OrbRenderState, OrbMo
 		}
 
 		return TEXTURES[3];
+	}
+
+	@Override
+	protected int getModelTint(OrbRenderState state) {
+		float deathTime = state.deathOpacityTime / 40.0f;
+
+		int a = 255;
+
+		if (deathTime != 0) {
+			a = (int) (255 - deathTime * 255);
+		}
+
+		int r = 255;
+		int g = 255;
+		int b = 255;
+
+		return a << 24 | r << 16 | g << 8 | b;
 	}
 
 	@Override
