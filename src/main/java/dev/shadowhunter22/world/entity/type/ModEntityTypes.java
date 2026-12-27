@@ -5,6 +5,7 @@
 
 package dev.shadowhunter22.world.entity.type;
 
+import dev.shadowhunter22.world.entity.CreatureOfTheLight;
 import dev.shadowhunter22.world.entity.Orb;
 
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -16,6 +17,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.allay.Allay;
 
 public class ModEntityTypes {
 	public static final EntityType<Orb> ORB = register(
@@ -24,6 +27,13 @@ public class ModEntityTypes {
 					.noLootTable()
 					.sized(0.5f, 0.5f),
 			Orb.createAttributes()
+	);
+
+	public static final EntityType<CreatureOfTheLight> CREATURE_OF_THE_LIGHT = register(
+			ModEntityTypeIds.CREATURE_OF_THE_LIGHT,
+			EntityType.Builder.of(CreatureOfTheLight::new, MobCategory.MISC),
+			Allay.createAttributes()
+					.add(Attributes.ATTACK_DAMAGE, 4.0)
 	);
 
 	private static <T extends LivingEntity> EntityType<T> register(ResourceKey<EntityType<?>> key, EntityType.Builder<T> builder) {
