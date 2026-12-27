@@ -15,13 +15,12 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-import org.jspecify.annotations.Nullable;
-
-public class Orb extends LivingEntity {
+public class Orb extends AnchoredLivingEntity implements LightSource {
 	public Orb(EntityType<? extends LivingEntity> type, Level level) {
 		super(type, level);
 
 		this.setNoGravity(true);
+		this.noPhysics = true;
 	}
 
 	@Override
@@ -38,38 +37,29 @@ public class Orb extends LivingEntity {
 	}
 
 	@Override
-	public boolean canBeCollidedWith(@Nullable Entity other) {
-		return false;
+	public int getLightLevel() {
+		float health = this.getHealth() / this.getMaxHealth();
+
+		if (health > 0.75f) {
+			return 15;
+		} else if (health > 0.50f) {
+			return 12;
+		} else if (health > 0.25f) {
+			return 10;
+		}
+
+		return 8;
 	}
 
 	@Override
-	public boolean canCollideWith(Entity entity) {
-		return false;
-	}
-
-	@Override
-	public boolean isPushable() {
-		return false;
-	}
-
-	@Override
-	public void push(Vec3 impulse) {
-
-	}
-
-	@Override
-	public void knockback(double power, double xd, double zd, DamageSource source, float damage, boolean comesFromEffect) {
-
-	}
-
-	@Override
-	public boolean causeFallDamage(double fallDistance, float damageModifier, DamageSource damageSource) {
-		return false;
+	public Vec3 getSourcePosition() {
+		return this.getClientPosition();
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
 		return LivingEntity.createLivingAttributes()
-				.add(Attributes.SCALE, 2.0f);
+				.add(Attributes.SCALE, 2.0f)
+				.add(Attributes.MAX_HEALTH, 50.0f);
 	}
 
 	@Override

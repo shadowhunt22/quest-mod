@@ -14,6 +14,13 @@ loom {
 			sourceSet(sourceSets.getByName("client"))
 		}
 	}
+
+	runs {
+		configureEach {
+			mixinAgent = true
+			jvmArguments.add("-XX:+AllowEnhancedClassRedefinition")
+		}
+	}
 }
 
 dependencies {

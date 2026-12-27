@@ -3,12 +3,11 @@
 // See LICENSE file in the project root for details.
 //
 
-package dev.shadowhunter22.world.entity;
+package dev.shadowhunter22.world.entity.type;
 
 import dev.shadowhunter22.QuestMod;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 

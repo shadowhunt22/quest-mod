@@ -19,7 +19,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
 public class OrbRenderer extends LivingEntityRenderer<Orb, OrbRenderState, OrbModel<OrbRenderState>> {
-	private static final Identifier TEXTURES[] = new Identifier[] {
+	private static final Identifier[] TEXTURES = new Identifier[] {
 			QuestMod.id("textures/entity/orb.png"),
 			QuestMod.id("textures/entity/orb_damaged_1.png"),
 			QuestMod.id("textures/entity/orb_damaged_2.png"),
@@ -36,6 +36,13 @@ public class OrbRenderer extends LivingEntityRenderer<Orb, OrbRenderState, OrbMo
 
 		state.setHealth(entity.getHealth());
 		state.setMaxHealth(entity.getMaxHealth());
+		state.hasRedOverlay = false;
+		state.deathTime = 0;
+	}
+
+	@Override
+	protected boolean shouldShowName(Orb entity, double distanceToCameraSq) {
+		return false;
 	}
 
 	@Override

@@ -12,7 +12,7 @@ import dev.shadowhunter22.quest.predicate.QuestPredicateType;
 import dev.shadowhunter22.registry.ModRegistries;
 import dev.shadowhunter22.server.commands.PartyCommand;
 import dev.shadowhunter22.server.commands.QuestCommand;
-import dev.shadowhunter22.world.entity.ModEntityTypes;
+import dev.shadowhunter22.world.entity.type.ModEntityTypes;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;

@@ -3,7 +3,9 @@
 // See LICENSE file in the project root for details.
 //
 
-package dev.shadowhunter22.world.entity;
+package dev.shadowhunter22.world.entity.type;
+
+import dev.shadowhunter22.world.entity.Orb;
 
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 
