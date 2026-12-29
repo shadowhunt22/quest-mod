@@ -34,8 +34,18 @@ public class Orb extends AnchoredLivingEntity implements LightSource {
 		super.tick();
 
 		if (!this.hasAnchor) {
-			this.anchorY = this.getY();
-			this.hasAnchor = true;
+			Vec3 velocity = this.getDeltaMovement();
+
+			if (velocity.lengthSqr() < 0.0025 || this.horizontalCollision || this.verticalCollision) {
+				this.anchorY = this.getY();
+				this.hasAnchor = true;
+
+				this.setDeltaMovement(Vec3.ZERO);
+			} else {
+				this.setDeltaMovement(velocity.scale(0.84));
+			}
+
+			return;
 		}
 
 		if (this.deathTime == 0) {

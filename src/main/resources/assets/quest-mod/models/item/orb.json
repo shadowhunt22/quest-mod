@@ -1,0 +1,55 @@
+{
+	"format_version": "26.3",
+	"credit": "Made with Blockbench",
+	"textures": {
+		"0": "quest-mod:item/orb",
+		"particle": "quest-mod:item/orb"
+	},
+	"elements": [
+		{
+			"from": [6, 0, 6],
+			"to": [9, 3, 9],
+			"rotation": {"angle": 0, "axis": "y", "origin": [6, 0, 6]},
+			"faces": {
+				"north": {"uv": [0, 3, 3, 6], "texture": "#0"},
+				"east": {"uv": [3, 3, 6, 6], "texture": "#0"},
+				"south": {"uv": [6, 3, 9, 6], "texture": "#0"},
+				"west": {"uv": [9, 3, 12, 6], "texture": "#0"},
+				"up": {"uv": [3, 0, 6, 3], "texture": "#0"},
+				"down": {"uv": [6, 0, 9, 3], "texture": "#0"}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"translation": [0.5, 8.5, 2.75]
+		},
+		"thirdperson_lefthand": {
+			"translation": [-0.45, 8.25, 2.75]
+		},
+		"firstperson_righthand": {
+			"translation": [0, 9.25, 0]
+		},
+		"firstperson_lefthand": {
+			"translation": [0, 9.25, 0]
+		},
+		"ground": {
+			"translation": [0.5, 10, 0.75],
+			"scale": [2, 2, 2]
+		},
+		"gui": {
+			"rotation": [30, 30, 0],
+			"translation": [1.75, 14, 0],
+			"scale": [2.5, 2.5, 2.5]
+		},
+		"fixed": {
+			"translation": [1, 20, 0],
+			"scale": [3, 3, 3]
+		},
+		"on_shelf": {
+			"rotation": [90, 0, 0],
+			"translation": [0, 0, 12],
+			"scale": [2, 2, 2]
+		}
+	}
+}
