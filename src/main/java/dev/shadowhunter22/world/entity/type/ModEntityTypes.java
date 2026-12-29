@@ -31,7 +31,9 @@ public class ModEntityTypes {
 
 	public static final EntityType<CreatureOfTheLight> CREATURE_OF_THE_LIGHT = register(
 			ModEntityTypeIds.CREATURE_OF_THE_LIGHT,
-			EntityType.Builder.of(CreatureOfTheLight::new, MobCategory.MISC),
+			EntityType.Builder.of(CreatureOfTheLight::new, MobCategory.CREATURE)
+					.sized(0.35F, 0.6F)
+					.eyeHeight(0.36F),
 			Allay.createAttributes()
 					.add(Attributes.ATTACK_DAMAGE, 4.0)
 	);

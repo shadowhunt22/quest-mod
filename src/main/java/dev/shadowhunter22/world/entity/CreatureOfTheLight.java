@@ -30,7 +30,7 @@ import net.minecraft.world.phys.Vec3;
 
 import org.jspecify.annotations.Nullable;
 
-public class CreatureOfTheLight extends Monster {
+public class CreatureOfTheLight extends Monster implements InteractableEntity {
 	private final List<Entity> threats = new ArrayList<>();
 
 	private boolean isInBossMode = false;
@@ -44,7 +44,7 @@ public class CreatureOfTheLight extends Monster {
 
 		this.setItemInHand(InteractionHand.MAIN_HAND, Items.NETHERITE_SWORD.getDefaultInstance());
 
-		this.isInBossMode = true;
+		this.isInBossMode = false;
 	}
 
 	@Override
