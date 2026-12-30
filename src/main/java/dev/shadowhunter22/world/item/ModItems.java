@@ -15,11 +15,19 @@ import net.minecraft.world.item.Item;
 public class ModItems {
 	public static final Item ORB = register(
 			ModItemIds.ORB,
-			OrbItem::new,
-			new Item.Properties()
+			OrbItem::new
+	);
+
+	public static final Item TRANSLATOR = register(
+			ModItemIds.TRANSLATOR,
+			FolkloreItem::new
 	);
 
 	public static void initialize() {
+	}
+
+	private static Item register(ResourceKey<Item> key, Function<Item.Properties, Item> itemFactory) {
+		return register(key, itemFactory, new Item.Properties());
 	}
 
 	private static Item register(ResourceKey<Item> key, Function<Item.Properties, Item> itemFactory, Item.Properties settings) {

@@ -20,10 +20,10 @@ import com.mojang.math.Axis;
 
 public class OrbRenderer extends LivingEntityRenderer<Orb, OrbRenderState, OrbModel<OrbRenderState>> {
 	private static final Identifier[] TEXTURES = new Identifier[] {
-			QuestMod.id("textures/entity/orb.png"),
-			QuestMod.id("textures/entity/orb_damaged_1.png"),
-			QuestMod.id("textures/entity/orb_damaged_2.png"),
-			QuestMod.id("textures/entity/orb_damaged_3.png")
+			QuestMod.id("textures/entity/orb/orb.png"),
+			QuestMod.id("textures/entity/orb/orb_damaged_1.png"),
+			QuestMod.id("textures/entity/orb/orb_damaged_2.png"),
+			QuestMod.id("textures/entity/orb/orb_damaged_3.png")
 	};
 
 	public OrbRenderer(EntityRendererProvider.Context context) {

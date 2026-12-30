@@ -12,4 +12,6 @@ public interface InteractableEntity {
 	void endInteraction(Player player);
 
 	boolean isInteracting();
+
+	boolean shouldRenderKey();
 }

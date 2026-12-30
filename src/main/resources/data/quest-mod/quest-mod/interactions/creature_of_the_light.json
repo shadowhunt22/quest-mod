@@ -3,19 +3,25 @@
         {
             "condition": {
                 "type": "quest-mod:has_item",
-                "item": "minecraft:diamond"
+                "item": "quest-mod:translator"
             },
             "dialogue": [
-                "You have a diamond!  Yipe!"
+                "Humans!? What are humans doing here! I am usually good at staying hidden...",
+                "Wait... you can understand me? With that... thing?",
+                "Look, I don't think you know why you're here. The Aging Monarch has sent you here because something dark has entered this world, and the villages are panicking.",
+                "But that darkness is something big; bigger than even me. And one of you... hmmm. Not good news.",
+                "There is only so much I can do alone. Still... I am holding onto something. It is called the Orb.",
+                "With it, you can fight back against this growing darkness and save this world.",
+                "The Aging Monarch may trust you, but I still need to prove you are worthy...!"
             ],
-            "obfuscated": false,
             "action": "start_creature_of_the_light_fight"
         },
         {
             "dialogue": [
-                "Where is my diamond!?"
+                "Nope, not the same uncensored text.",
+                "If you found this Easter egg, ping @ShadowHunter22 in the event server."
             ],
-            "obfuscated": false
+            "obfuscated": true
         }
     ]
 }

@@ -5,6 +5,7 @@
 
 package dev.shadowhunter22.client.renderer.entity;
 
+import dev.shadowhunter22.QuestMod;
 import dev.shadowhunter22.world.entity.CreatureOfTheLight;
 
 import net.minecraft.client.model.animal.allay.AllayModel;
@@ -19,7 +20,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.allay.Allay;
 
 public class CreatureOfTheLightRenderer extends MobRenderer<CreatureOfTheLight, AllayRenderState, AllayModel> {
-    private static final Identifier ALLAY_TEXTURE = Identifier.withDefaultNamespace("textures/entity/allay/allay.png");
+    private static final Identifier ALLAY_TEXTURE = QuestMod.id("textures/entity/creature_of_the_light/creature_of_the_light.png");
 
     public CreatureOfTheLightRenderer(final EntityRendererProvider.Context context) {
         super(context, new AllayModel(context.bakeLayer(ModelLayers.ALLAY)), 0.4F);

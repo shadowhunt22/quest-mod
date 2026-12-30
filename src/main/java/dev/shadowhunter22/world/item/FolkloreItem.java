@@ -7,7 +7,7 @@ package dev.shadowhunter22.world.item;
 
 import net.minecraft.world.item.Item;
 
-public abstract class FolkloreItem extends Item {
+public class FolkloreItem extends Item {
 	public FolkloreItem(Properties properties) {
 		super(properties);
 	}

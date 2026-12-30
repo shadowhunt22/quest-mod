@@ -190,7 +190,7 @@ public class InteractionKeyRenderer {
 		List<Entity> entities = context.level().getEntities(this.client.player, this.client.player.getBoundingBox().inflate(2));
 
 		for (Entity entity : entities) {
-			if (!(entity instanceof InteractableEntity)) {
+			if (!(entity instanceof InteractableEntity interactableEntity) || !interactableEntity.shouldRenderKey()) {
 				continue;
 			}
 

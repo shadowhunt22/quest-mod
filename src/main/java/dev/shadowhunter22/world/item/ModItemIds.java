@@ -13,6 +13,7 @@ import net.minecraft.world.item.Item;
 
 public class ModItemIds {
 	public static final ResourceKey<Item> ORB = create("orb");
+	public static final ResourceKey<Item> TRANSLATOR = create("translator");
 
 	private static ResourceKey<Item> create(final String name) {
 		return ResourceKey.create(Registries.ITEM, QuestMod.id(name));

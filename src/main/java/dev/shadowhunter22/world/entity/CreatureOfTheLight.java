@@ -7,17 +7,22 @@ package dev.shadowhunter22.world.entity;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.SequencedSet;
-import java.util.Set;
 import java.util.UUID;
 
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import dev.shadowhunter22.QuestMod;
+import dev.shadowhunter22.quest.Quest;
+import dev.shadowhunter22.quest.QuestContext;
+import dev.shadowhunter22.quest.QuestInteraction;
+import dev.shadowhunter22.quest.Story;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -42,7 +47,8 @@ import org.jspecify.annotations.Nullable;
 public class CreatureOfTheLight extends Monster implements InteractableEntity {
 	private final List<Entity> threats = new ArrayList<>();
 
-	private boolean isInBossMode = false;
+	private static final EntityDataAccessor<Boolean> IS_IN_BOSS_MODE = SynchedEntityData.defineId(CreatureOfTheLight.class, EntityDataSerializers.BOOLEAN);
+
 	private boolean dashActive = false;
 	private int dashCooldown = 0;
 
@@ -54,8 +60,6 @@ public class CreatureOfTheLight extends Monster implements InteractableEntity {
 		this.moveControl = new FlyingMoveControl<>(this, 20, true);
 
 		this.setItemInHand(InteractionHand.MAIN_HAND, Items.NETHERITE_SWORD.getDefaultInstance());
-
-		this.isInBossMode = false;
 	}
 
 	@Override
@@ -70,6 +74,13 @@ public class CreatureOfTheLight extends Monster implements InteractableEntity {
 	@Override
 	public boolean isPersistenceRequired() {
 		return true;
+	}
+
+	@Override
+	protected void defineSynchedData(SynchedEntityData.Builder builder) {
+		super.defineSynchedData(builder);
+
+		builder.define(IS_IN_BOSS_MODE, false);
 	}
 
 	@Override
@@ -97,7 +108,7 @@ public class CreatureOfTheLight extends Monster implements InteractableEntity {
 
 		Entity threat = CreatureOfTheLight.this.threats.getFirst();
 
-		if (this.isInBossMode && CreatureOfTheLight.this.getBoundingBox().inflate(1.3).intersects(threat.getBoundingBox())) {
+		if (this.isInBossMode() && CreatureOfTheLight.this.getBoundingBox().inflate(1.3).intersects(threat.getBoundingBox())) {
 			CreatureOfTheLight.this.doHurtTarget((ServerLevel) this.level(), threat);
 		}
 
@@ -149,15 +160,23 @@ public class CreatureOfTheLight extends Monster implements InteractableEntity {
 			this.playersInteracting.remove(focus);
 		}
 
-		return !this.threats.isEmpty() && this.isInBossMode ? this.threats.getFirst() : null;
+		return !this.threats.isEmpty() && this.isInBossMode() ? this.threats.getFirst() : null;
 	}
 
 	private boolean canRandomMove() {
-		return !this.dashActive && (!this.isInBossMode || this.dashCooldown > 0 || !this.hasLineOfSight());
+		return !this.dashActive && (!this.isInBossMode() || this.dashCooldown > 0 || !this.hasLineOfSight());
 	}
 
 	private boolean hasLineOfSight() {
 		return !this.threats.isEmpty() && this.threats.getFirst().asLivingEntity().hasLineOfSight(this);
+	}
+
+	public boolean isInBossMode() {
+		return this.entityData.get(IS_IN_BOSS_MODE);
+	}
+
+	public void setIsInBossMode(boolean value) {
+		this.entityData.set(IS_IN_BOSS_MODE, value);
 	}
 
 	@Override
@@ -168,11 +187,41 @@ public class CreatureOfTheLight extends Monster implements InteractableEntity {
 	@Override
 	public void endInteraction(Player player) {
 		this.playersInteracting.remove(player.getUUID());
+
+		MinecraftServer server = this.level().getServer();
+
+		if (server != null) {
+			Story story = QuestMod.getSavedStoryData(server);
+			Quest quest = story.getCurrentQuest();
+
+			if (quest == null) {
+				return;
+			}
+
+			QuestInteraction interaction = quest.getQuestInteraction(server.registryAccess());
+
+			if (interaction == null) {
+				return;
+			}
+
+			QuestInteraction.Entry entry = interaction.resolve(new QuestContext((ServerLevel) this.level(), story, player, this));
+
+			if (entry != null && entry.action() != null) {
+				if (entry.action() == QuestInteraction.Action.START_CREATURE_OF_THE_LIGHT_FIGHT) {
+					this.setIsInBossMode(true);
+				}
+			}
+		}
 	}
 
 	@Override
 	public boolean isInteracting() {
 		return !this.playersInteracting.isEmpty();
+	}
+
+	@Override
+	public boolean shouldRenderKey() {
+		return !this.isInBossMode();
 	}
 
 	@Override
@@ -210,12 +259,12 @@ public class CreatureOfTheLight extends Monster implements InteractableEntity {
 
 		@Override
 		public boolean canUse() {
-			return CreatureOfTheLight.this.isInBossMode && !CreatureOfTheLight.this.threats.isEmpty() && CreatureOfTheLight.this.hasLineOfSight(CreatureOfTheLight.this.threats.getFirst()) && CreatureOfTheLight.this.dashCooldown == 0;
+			return CreatureOfTheLight.this.isInBossMode() && !CreatureOfTheLight.this.threats.isEmpty() && CreatureOfTheLight.this.hasLineOfSight(CreatureOfTheLight.this.threats.getFirst()) && CreatureOfTheLight.this.dashCooldown == 0;
 		}
 
 		@Override
 		public boolean canContinueToUse() {
-			if (!CreatureOfTheLight.this.isInBossMode || CreatureOfTheLight.this.threats.isEmpty()) {
+			if (!CreatureOfTheLight.this.isInBossMode() || CreatureOfTheLight.this.threats.isEmpty()) {
 				return false;
 			}
 
@@ -366,7 +415,7 @@ public class CreatureOfTheLight extends Monster implements InteractableEntity {
 
 			Entity player = this.self.level().getNearestPlayer(this.self, 16);
 
-			if (player == null && !CreatureOfTheLight.this.isInBossMode) {
+			if (player == null && !CreatureOfTheLight.this.isInBossMode()) {
 				this.targetMovePos = this.getNextTargetPos();
 
 				this.TICKS_TO_MOVE_TO_TARGET = 80;
@@ -413,7 +462,7 @@ public class CreatureOfTheLight extends Monster implements InteractableEntity {
 				);
 			}
 
-			if (CreatureOfTheLight.this.isInBossMode) {
+			if (CreatureOfTheLight.this.isInBossMode()) {
 				if (!CreatureOfTheLight.this.threats.isEmpty()) {
 					CreatureOfTheLight.this.lookControl.setLookAt(
 							CreatureOfTheLight.this.threats.getFirst()
