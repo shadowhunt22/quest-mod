@@ -40,7 +40,7 @@ public class QuestCommand {
 			return 0;
 		}
 
-		Quest quest = QuestLookup.lookup(level.registryAccess(), Quest.DUNGEON);
+		Quest quest = QuestLookup.lookup(level.registryAccess(), Quest.CREATURE_OF_THE_LIGHT);
 
 		if (quest == null) {
 			context.getSource().sendFailure(Component.literal("Couldn't find the 'Dungeon' quest"));

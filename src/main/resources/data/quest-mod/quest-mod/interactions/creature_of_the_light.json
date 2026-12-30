@@ -1,0 +1,21 @@
+{
+    "interactions": [
+        {
+            "condition": {
+                "type": "quest-mod:has_item",
+                "item": "minecraft:diamond"
+            },
+            "dialogue": [
+                "You have a diamond!  Yipe!"
+            ],
+            "obfuscated": false,
+            "action": "start_creature_of_the_light_fight"
+        },
+        {
+            "dialogue": [
+                "Where is my diamond!?"
+            ],
+            "obfuscated": false
+        }
+    ]
+}

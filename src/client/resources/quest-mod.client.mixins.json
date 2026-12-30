@@ -3,10 +3,11 @@
     "package": "dev.shadowhunter22.client.mixin",
     "compatibilityLevel": "JAVA_25",
     "client": [
-        "MinecraftMixin",
         "EntityRendererMixin",
         "GameRendererMixin",
-        "LightCoordsUtilMixin"
+        "LightCoordsUtilMixin",
+        "MinecraftMixin",
+        "LocalPlayerMixin"
     ],
     "injectors": {
         "defaultRequire": 1

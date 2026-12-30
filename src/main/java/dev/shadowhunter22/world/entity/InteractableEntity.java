@@ -5,5 +5,11 @@
 
 package dev.shadowhunter22.world.entity;
 
+import net.minecraft.world.entity.player.Player;
+
 public interface InteractableEntity {
+	void startInteraction(Player player);
+	void endInteraction(Player player);
+
+	boolean isInteracting();
 }

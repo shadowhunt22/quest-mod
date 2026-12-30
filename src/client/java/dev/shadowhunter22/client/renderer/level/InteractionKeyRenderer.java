@@ -87,6 +87,9 @@ public class InteractionKeyRenderer {
 	}
 
 	private void prepare(LevelTerrainRenderContext context) {
+		// POLISH: DO NOT RESTRICT THE TEXTURE TO BEING JUST SHOWING 'E' AS THE INTERACTION KEY
+		// probably could create a texture atlas of all qwerty and
+		// number keys, and have a record class that has all UV coords registered
 		this.texture = this.client.getTextureManager().getTexture(QuestMod.id("textures/quest/interaction_key.png"));
 
 		RenderPipeline pipeline = PIPELINE;

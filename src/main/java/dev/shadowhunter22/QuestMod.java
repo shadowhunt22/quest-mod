@@ -5,6 +5,7 @@
 
 package dev.shadowhunter22;
 
+import dev.shadowhunter22.network.ModServerPacketListener;
 import dev.shadowhunter22.quest.Quest;
 import dev.shadowhunter22.quest.QuestContext;
 import dev.shadowhunter22.quest.Story;
@@ -42,6 +43,7 @@ public class QuestMod implements ModInitializer {
 		ModEntityTypes.initialize();
 		ModSounds.initialize();
 		ModItems.initialize();
+		ModServerPacketListener.register();
 
 		CommandRegistrationCallback.EVENT.register((dispatcher, _, _) -> {
 					PartyCommand.register(dispatcher);

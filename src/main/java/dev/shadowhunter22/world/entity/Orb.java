@@ -60,7 +60,7 @@ public class Orb extends AnchoredLivingEntity implements LightSource {
 
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-		// TODO: POLISH
+		// POLISH
 		this.playBreakingSound();
 
 		return super.hurtServer(level, source, damage);

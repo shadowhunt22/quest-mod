@@ -6,11 +6,13 @@
 package dev.shadowhunter22.registry;
 
 import dev.shadowhunter22.quest.Quest;
+import dev.shadowhunter22.quest.QuestInteraction;
 
 import net.fabricmc.fabric.api.event.registry.DynamicRegistries;
 
 public class ModRegistries {
 	public static void initialize() {
 		DynamicRegistries.registerSynced(ModRegistryKeys.QUESTS, Quest.CODEC);
+		DynamicRegistries.register(ModRegistryKeys.INTERACTIONS, QuestInteraction.CODEC);
 	}
 }

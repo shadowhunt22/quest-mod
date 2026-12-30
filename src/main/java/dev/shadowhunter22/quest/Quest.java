@@ -32,7 +32,8 @@ public class Quest {
 					RegistryCodecs.holder(Registries.ITEM).fieldOf("reward_item").forGetter(Quest::getRewardItem),
 					Identifier.CODEC.optionalFieldOf("previous").forGetter(quest -> Optional.ofNullable(quest.previousQuest)),
 					Identifier.CODEC.optionalFieldOf("next").forGetter(quest -> Optional.ofNullable(quest.nextQuest)),
-					QuestCondition.CODEC.fieldOf("completion_condition").forGetter(Quest::getCompletionCondition)
+					QuestCondition.CODEC.fieldOf("completion_condition").forGetter(Quest::getCompletionCondition),
+					Identifier.CODEC.optionalFieldOf("interaction").forGetter(quest -> Optional.ofNullable(quest.questInteraction))
 			).apply(instance, Quest::new)
 	);
 
@@ -48,13 +49,19 @@ public class Quest {
 	@Nullable private final Identifier nextQuest;
 	private final QuestCondition completionCondition;
 
+	// POLISH:
+	// need to find a way to cleanly handle entity interactions that
+	// doesn't involve a hard one-way relationship with Quest
+	@Nullable private final Identifier questInteraction;
+
 	public Quest(
 			String name,
 			String description,
 			Holder<Item> rewardItem,
 			Optional<Identifier> previousQuest,
 			Optional<Identifier> nextQuest,
-			QuestCondition completionCondition
+			QuestCondition completionCondition,
+			Optional<Identifier> questInteraction
 	) {
 		this.name = name;
 		this.description = description;
@@ -62,6 +69,7 @@ public class Quest {
 		this.previousQuest = previousQuest.orElse(null);
 		this.nextQuest = nextQuest.orElse(null);
 		this.completionCondition = completionCondition;
+		this.questInteraction = questInteraction.orElse(null);
 	}
 
 	public String getName() {
@@ -86,6 +94,10 @@ public class Quest {
 
 	public QuestCondition getCompletionCondition() {
 		return this.completionCondition;
+	}
+
+	public QuestInteraction getQuestInteraction(RegistryAccess registryAccess) {
+		return QuestLookup.lookupInteraction(registryAccess, this.questInteraction);
 	}
 }
 

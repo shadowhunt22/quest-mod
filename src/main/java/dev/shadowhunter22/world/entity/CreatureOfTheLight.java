@@ -7,7 +7,15 @@ package dev.shadowhunter22.world.entity;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.SequencedSet;
+import java.util.Set;
+import java.util.UUID;
+
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -23,6 +31,7 @@ import net.minecraft.world.entity.ai.goal.target.TargetGoal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -36,6 +45,8 @@ public class CreatureOfTheLight extends Monster implements InteractableEntity {
 	private boolean isInBossMode = false;
 	private boolean dashActive = false;
 	private int dashCooldown = 0;
+
+	private final SequencedSet<UUID> playersInteracting = new LinkedHashSet<>();
 
 	public CreatureOfTheLight(EntityType<? extends Monster> type, Level level) {
 		super(type, level);
@@ -101,9 +112,13 @@ public class CreatureOfTheLight extends Monster implements InteractableEntity {
 	public void aiStep() {
 		super.aiStep();
 
-		if (!this.level().isClientSide() && this.isInBossMode && !this.threats.isEmpty()) {
-			Entity target = this.threats.getFirst();
+		if (this.level().isClientSide()) {
+			return;
+		}
 
+		Entity target = this.getLookTarget();
+
+		if (target != null) {
 			double dx = target.getX() - this.getX();
 			double dz = target.getZ() - this.getZ();
 
@@ -120,12 +135,44 @@ public class CreatureOfTheLight extends Monster implements InteractableEntity {
 		this.threats.add(this.level().getNearestPlayer(this, 1000));
 	}
 
+	@Nullable
+	private Entity getLookTarget() {
+		while (!this.playersInteracting.isEmpty()) {
+			UUID focus = this.playersInteracting.getFirst();
+
+			Entity target = this.level().getEntity(focus);
+
+			if (target != null) {
+				return target;
+			}
+
+			this.playersInteracting.remove(focus);
+		}
+
+		return !this.threats.isEmpty() && this.isInBossMode ? this.threats.getFirst() : null;
+	}
+
 	private boolean canRandomMove() {
 		return !this.dashActive && (!this.isInBossMode || this.dashCooldown > 0 || !this.hasLineOfSight());
 	}
 
 	private boolean hasLineOfSight() {
 		return !this.threats.isEmpty() && this.threats.getFirst().asLivingEntity().hasLineOfSight(this);
+	}
+
+	@Override
+	public void startInteraction(Player player) {
+		this.playersInteracting.add(player.getUUID());
+	}
+
+	@Override
+	public void endInteraction(Player player) {
+		this.playersInteracting.remove(player.getUUID());
+	}
+
+	@Override
+	public boolean isInteracting() {
+		return !this.playersInteracting.isEmpty();
 	}
 
 	@Override
@@ -137,7 +184,9 @@ public class CreatureOfTheLight extends Monster implements InteractableEntity {
 
 	@Override
 	public void travel(Vec3 input) {
-		this.travelFlying(input, this.getSpeed());
+		if (!this.isInteracting()) {
+			this.travelFlying(input, this.getSpeed());
+		}
 	}
 
 	// move this entire thing that is backed by states lol

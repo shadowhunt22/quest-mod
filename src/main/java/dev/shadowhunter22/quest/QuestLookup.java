@@ -9,6 +9,7 @@ import dev.shadowhunter22.registry.ModRegistryKeys;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 
 import org.jspecify.annotations.Nullable;
@@ -23,5 +24,16 @@ public final class QuestLookup {
 				.get(id)
 				.map(Holder.Reference::value)
             	.orElse(null);
+	}
+
+	public static @Nullable QuestInteraction lookupInteraction(RegistryAccess registryAccess, Identifier id) {
+		if (id == null) {
+			return null;
+		}
+
+		return registryAccess.lookupOrThrow(ModRegistryKeys.INTERACTIONS)
+				.get(id)
+				.map(Holder.Reference::value)
+				.orElse(null);
 	}
 }

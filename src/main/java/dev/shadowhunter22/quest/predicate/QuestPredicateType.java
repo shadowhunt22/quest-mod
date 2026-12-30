@@ -27,6 +27,10 @@ public record QuestPredicateType<T extends QuestCondition>(MapCodec<T> codec) {
 			"use_item_on", new QuestPredicateType<>(QuestUseItemOnPredicate.CODEC)
 	);
 
+	public static final QuestPredicateType<QuestHasItemPredicate> HAS_ITEM = register(
+			"has_item", new QuestPredicateType<>(QuestHasItemPredicate.CODEC)
+	);
+
 	public static <T extends QuestCondition> QuestPredicateType<T> register(String id, QuestPredicateType<T> type) {
 		return Registry.register(QuestPredicateType.REGISTRY, QuestMod.id(id), type);
 	}

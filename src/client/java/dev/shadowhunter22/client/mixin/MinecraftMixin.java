@@ -7,7 +7,10 @@ package dev.shadowhunter22.client.mixin;
 
 import java.util.List;
 
+import dev.shadowhunter22.network.c2s.InteractionWithInteractableEntityC2SPayload;
 import dev.shadowhunter22.world.entity.InteractableEntity;
+
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -15,12 +18,15 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 
 import org.jspecify.annotations.Nullable;
+import org.spongepowered.asm.mixin.Debug;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+
+@Debug(export = true)
 @Mixin(Minecraft.class)
 public class MinecraftMixin {
 	@Shadow
@@ -31,26 +37,41 @@ public class MinecraftMixin {
 	@Nullable
 	public LocalPlayer player;
 
-	@Inject(
+	@ModifyExpressionValue(
 			method = "handleKeybinds",
 			at = @At(
 					value = "INVOKE",
-					target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;isServerControlledInventory()Z"
-			),
-			cancellable = true
+					target = "Lnet/minecraft/client/KeyMapping;consumeClick()Z",
+					ordinal = 4
+			)
 	)
-	private void handleKeybinds(CallbackInfo ci) {
+	private boolean handleKeybinds(boolean original) {
+		if (original) {
+			Entity interatableEntity = this.findInteractableEntity();
+
+			if (interatableEntity != null) {
+				ClientPlayNetworking.send(new InteractionWithInteractableEntityC2SPayload(interatableEntity.getUUID(), this.player.getUUID(), true));
+
+				return false;
+			}
+		}
+
+		return original;
+	}
+
+	@Unique
+	@Nullable
+	private Entity findInteractableEntity() {
 		List<Entity> entities = this.level.getEntities(this.player, this.player.getBoundingBox().inflate(2));
 
-		if (entities.stream().anyMatch(entity -> entity instanceof InteractableEntity)) {
-			System.out.println("Interaction!");
-
-			// TODO:
-			//  - SEND PACKET TO SERVER TO STOP THE ENTITY AND INTERACTING PLAYER FROM MOVING AROUND
-			//  - CREATE A DATAPACK SYSTEM TO DEFINE A TEXT GIVEN THE CURRENT STATE OF THE QUEST (FOR NOW, NEED TO KNOW IF THE PARTY HAS THE ITEM NECESSARY TO TALK TO THE CREATURE OF THE LIGHT)
-			//  - CREATE A HUD RENDERER THAT RENDERS SAID TEXT TO ADVANCE THE PARTY FORWARD IN THEIR QUEST
-
-			ci.cancel();
+		if (entities.isEmpty()) {
+			return null;
 		}
+
+		return entities
+				.stream()
+				.filter(entity -> entity instanceof InteractableEntity)
+				.findAny()
+				.orElse(null);
 	}
 }

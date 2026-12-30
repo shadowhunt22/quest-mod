@@ -7,5 +7,6 @@
     "completion_condition": {
         "type": "quest-mod:killed_entity",
         "entity": "minecraft:zombie"
-    }
+    },
+    "interaction": "quest-mod:creature_of_the_light"
 }
