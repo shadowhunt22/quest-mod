@@ -47,10 +47,10 @@ public class MinecraftMixin {
 	)
 	private boolean handleKeybinds(boolean original) {
 		if (original) {
-			Entity interatableEntity = this.findInteractableEntity();
+			Entity interactableEntity = this.findInteractableEntity();
 
-			if (interatableEntity != null) {
-				ClientPlayNetworking.send(new InteractionWithInteractableEntityC2SPayload(interatableEntity.getUUID(), this.player.getUUID(), true));
+			if (interactableEntity != null && ((InteractableEntity) interactableEntity).isInteractable()) {
+				ClientPlayNetworking.send(new InteractionWithInteractableEntityC2SPayload(interactableEntity.getUUID(), this.player.getUUID(), true));
 
 				return false;
 			}
