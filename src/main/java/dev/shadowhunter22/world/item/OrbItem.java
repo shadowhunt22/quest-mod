@@ -42,6 +42,8 @@ public class OrbItem extends FolkloreItem{
 
 			orb.needsSync = true;
 
+			orb.setOwner(player);
+
 			serverLevel.addFreshEntity(orb);
 		}
 

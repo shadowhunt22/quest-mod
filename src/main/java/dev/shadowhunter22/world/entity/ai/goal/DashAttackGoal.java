@@ -7,6 +7,7 @@ package dev.shadowhunter22.world.entity.ai.goal;
 
 import java.util.EnumSet;
 
+import dev.shadowhunter22.util.MathUtil;
 import dev.shadowhunter22.world.entity.PhaseBossEntity;
 
 import net.minecraft.world.entity.Entity;
@@ -121,7 +122,7 @@ public class DashAttackGoal extends BossGoal {
 		double distance = vector.length();
 		double drag = 0.91;
 
-		vector = vector.normalize().scale(this.calculateDashSpeed(distance, ticks, drag));
+		vector = vector.normalize().scale(MathUtil.calculateSpeedToDistance(distance, ticks, drag));
 
 		this.boss.setDeltaMovement(vector);
 	}
@@ -149,24 +150,5 @@ public class DashAttackGoal extends BossGoal {
 		}
 
 		return pos;
-	}
-
-	private double calculateDashSpeed(double distance, int ticks, double drag) {
-		if (ticks <= 0) {
-			return 0;
-		}
-
-		if (Math.abs(1.0 - drag) < 1e-9) {
-			return (distance / ticks);
-		}
-
-		double numerator = distance * (1 - drag);
-		double denominator = 1 - Math.pow(drag, ticks);
-
-		if (Math.abs(denominator) < 1e-12) {
-			return (float) (distance / ticks);
-		}
-
-		return numerator / denominator;
 	}
 }

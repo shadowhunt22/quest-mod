@@ -129,8 +129,10 @@ public abstract class PhaseBossEntity extends PathfinderMob {
 
 	public enum Phase {
 		IDLING,
+		STUNNED,
 		CHASING,
 		SPECIAL_MOVE,
+		RETREATING,
 		RECOVERING
 	}
 }

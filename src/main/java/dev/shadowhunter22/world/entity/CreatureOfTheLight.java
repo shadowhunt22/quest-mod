@@ -6,8 +6,10 @@
 package dev.shadowhunter22.world.entity;
 
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.SequencedSet;
+import java.util.Set;
 import java.util.UUID;
 
 import dev.shadowhunter22.QuestMod;
@@ -16,8 +18,10 @@ import dev.shadowhunter22.quest.Quest;
 import dev.shadowhunter22.quest.QuestContext;
 import dev.shadowhunter22.quest.QuestInteraction;
 import dev.shadowhunter22.quest.Story;
+import dev.shadowhunter22.util.MathUtil;
 import dev.shadowhunter22.world.entity.ai.goal.ChaseMoveGoal;
 import dev.shadowhunter22.world.entity.ai.goal.DashAttackGoal;
+import dev.shadowhunter22.world.entity.type.ModEntityTypes;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -26,6 +30,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
@@ -38,12 +43,18 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 import org.jspecify.annotations.Nullable;
 
 public class CreatureOfTheLight extends PhaseBossEntity implements InteractableEntity {
 	private final SequencedSet<UUID> playersInteracting = new LinkedHashSet<>();
+
+	private final Set<UUID> orbs = new HashSet<>();
+	private int orbUsageCooldown = 0;
+	private int maxOrbs = 1;
 
 	public CreatureOfTheLight(EntityType<? extends PathfinderMob> type, Level level) {
 		super(type, level);
@@ -54,14 +65,39 @@ public class CreatureOfTheLight extends PhaseBossEntity implements InteractableE
 	}
 
 	@Override
+	protected void addAdditionalSaveData(ValueOutput output) {
+		super.addAdditionalSaveData(output);
+
+		int index = 1;
+
+		for (UUID orb : this.orbs) {
+			output.putString("orb" + index, orb.toString());
+
+			index++;
+		}
+	}
+
+	@Override
+	protected void readAdditionalSaveData(ValueInput input) {
+		super.readAdditionalSaveData(input);
+
+		this.orbs.clear();
+
+		for (int i = 1; i <= 2; i++) {
+			input.getString("orb" + i).ifPresent(s -> this.orbs.add(UUID.fromString(s)));
+		}
+	}
+
+	@Override
 	protected void registerGoals() {
 		super.registerGoals();
 
 		this.goalSelector.addGoal(0, new FloatGoal(this));
 		this.goalSelector.addGoal(1, new RandomMoveGoal());
 
-		this.goalSelector.addGoal(2, new DashAttackGoal(this));
-		this.goalSelector.addGoal(3, new ChaseMoveGoal(this));
+		this.goalSelector.addGoal(2, new RetreatGoal());
+		this.goalSelector.addGoal(3, new DashAttackGoal(this));
+		this.goalSelector.addGoal(4, new ChaseMoveGoal(this));
 	}
 
 	@Override
@@ -95,7 +131,7 @@ public class CreatureOfTheLight extends PhaseBossEntity implements InteractableE
 
 	@Override
 	protected void tickPhase() {
-		System.out.println(this.getPhase());
+		this.tickOrbManagement();
 
 		switch (this.getPhase()) {
 			case IDLING -> {
@@ -103,11 +139,14 @@ public class CreatureOfTheLight extends PhaseBossEntity implements InteractableE
 						this.threats.getFirst()
 				);
 
-				if (this.getPhaseTicks() < 60) {
-					return;
-				}
-
 				if (this.hasLineOfSight()) {
+					this.setPhase(Phase.CHASING);
+				}
+			}
+			case STUNNED -> {
+				this.getNavigation().stop();
+
+				if (this.getPhaseTicks() > 40) {
 					this.setPhase(Phase.CHASING);
 				}
 			}
@@ -115,8 +154,6 @@ public class CreatureOfTheLight extends PhaseBossEntity implements InteractableE
 				Entity threat = this.threats.getFirst();
 
 				double distance = this.distanceToSqr(threat);
-
-				System.out.println(distance);
 
 				if (!this.hasLineOfSight()) {
 					this.setPhase(Phase.IDLING);
@@ -135,7 +172,11 @@ public class CreatureOfTheLight extends PhaseBossEntity implements InteractableE
 					this.setPhase(Phase.RECOVERING);
 				}
 			}
-			// TODO: ADD RETREAT PHASE
+			case RETREATING -> {
+				if (this.getPhaseTicks() > 80) {
+					this.setPhase(Phase.CHASING);
+				}
+			}
 			case RECOVERING -> {
 				if (this.getPhaseTicks() < 20) {
 					return;
@@ -165,6 +206,54 @@ public class CreatureOfTheLight extends PhaseBossEntity implements InteractableE
 		if (this.isInBossMode() && this.getBoundingBox().inflate(1.3).intersects(threat.getBoundingBox())) {
 			this.doHurtTarget((ServerLevel) this.level(), threat);
 		}
+	}
+
+	private void tickOrbManagement() {
+		if (this.orbUsageCooldown > 0) {
+			--this.orbUsageCooldown;
+		}
+
+		if (this.getHealth() / this.getMaxHealth() <= 0.5f) {
+			this.maxOrbs = 2;
+		} else {
+			this.maxOrbs = 1;
+		}
+
+		if (this.orbs.size() < this.maxOrbs && this.orbUsageCooldown == 0) {
+			Orb orb = new Orb(ModEntityTypes.ORB, this.level());
+			Vec3 pos = this.position();
+
+			orb.setPos(pos);
+			orb.setOwner(this);
+
+			Vec3 centerPos = MathUtil.calculateCenterPos(this, this.threats);
+
+			if (centerPos == null) {
+				return;
+			}
+
+			double distance = centerPos.length() + 2;
+			double speed = MathUtil.calculateSpeedToDistance(distance, 5, 0.91);
+
+			orb.setDeltaMovement(centerPos.normalize().scale(speed));
+
+			orb.needsSync = true;
+
+			this.level().addFreshEntity(orb);
+
+			this.orbs.add(orb.getUUID());
+
+			this.orbUsageCooldown = 160;
+		}
+
+		this.orbs.removeIf(id -> this.level().getEntity(id) == null);
+	}
+
+	@Override
+	protected void actuallyHurt(ServerLevel level, DamageSource source, float dmg) {
+		super.actuallyHurt(level, source, dmg);
+
+		this.setPhase(Phase.RETREATING);
 	}
 
 	@Override
@@ -281,9 +370,9 @@ public class CreatureOfTheLight extends PhaseBossEntity implements InteractableE
 				if (entry.action() == QuestInteraction.Action.START_CREATURE_OF_THE_LIGHT_FIGHT) {
 					this.setIsInBossMode(true);
 
-					// TODO: THROW AN ORB OUT
-
 					this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
+
+					this.orbUsageCooldown = 80;
 				}
 			}
 		}
@@ -297,6 +386,85 @@ public class CreatureOfTheLight extends PhaseBossEntity implements InteractableE
 	@Override
 	public boolean isInteractable() {
 		return !this.isInBossMode();
+	}
+
+	class RetreatGoal extends Goal {
+		@Nullable Vec3 awayPos = null;
+
+		@Override
+		public boolean canUse() {
+			return CreatureOfTheLight.this.isInBossMode() && CreatureOfTheLight.this.getPhase() == Phase.RETREATING;
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return this.canUse();
+		}
+
+		@Override
+		public void start() {
+			if (CreatureOfTheLight.this.threats.isEmpty()) {
+				return;
+			}
+
+			this.awayPos = this.findAwayPos();
+		}
+
+		@Override
+		public void tick() {
+			if (this.awayPos != null) {
+				CreatureOfTheLight.this.getMoveControl().setWantedPosition(
+						this.awayPos.x,
+						this.awayPos.y,
+						this.awayPos.z,
+						2f
+				);
+
+				if (CreatureOfTheLight.this.getMoveControl().hasWanted()) {
+					Vec3 newPos = this.awayPos.offsetRandomXZ(
+							CreatureOfTheLight.this.random,
+							6
+					);
+
+					CreatureOfTheLight.this.getMoveControl().setWantedPosition(
+							newPos.x,
+							newPos.y,
+							newPos.z,
+							2f
+					);
+				}
+			}
+		}
+
+		private @Nullable Vec3 findAwayPos() {
+			if (CreatureOfTheLight.this.threats.isEmpty()) {
+				return null;
+			}
+
+			Entity threat = CreatureOfTheLight.this.threats.getFirst();
+
+			Vec3 pos = CreatureOfTheLight.this.position();
+			Vec3 threatPos = threat.position();
+			Vec3 awayDirection = pos.subtract(threatPos);
+
+			if (awayDirection.lengthSqr() < 0.04) {
+				awayDirection = new Vec3(
+						CreatureOfTheLight.this.getRandom().nextDouble() - 0.5,
+						0.35,
+						CreatureOfTheLight.this.getRandom().nextDouble() - 0.5
+				);
+			}
+
+			Vec3 awayPos = pos.add(awayDirection.normalize().scale(9));
+
+			BlockState state = CreatureOfTheLight.this.level().getBlockState(BlockPos.containing(awayPos));
+
+			if (!state.isAir()) {
+				return null;
+			}
+
+			return awayPos;
+		}
 	}
 
 	class RandomMoveGoal extends Goal {

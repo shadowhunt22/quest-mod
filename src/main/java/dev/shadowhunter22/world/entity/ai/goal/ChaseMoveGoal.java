@@ -97,6 +97,6 @@ public class ChaseMoveGoal extends BossGoal {
 
 		return threats.getFirst()
 				.blockPosition()
-				.above(1);
+				.above(3);
 	}
 }

@@ -7,21 +7,31 @@ package dev.shadowhunter22.world.entity;
 
 import dev.shadowhunter22.sounds.ModSounds;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
-public class Orb extends AnchoredLivingEntity implements LightSource {
+import org.jspecify.annotations.Nullable;
+
+public class Orb extends AnchoredLivingEntity implements LightSource, OwnableEntity {
 	private double anchorY = 0.0;
 	private boolean hasAnchor = false;
+
+	private @Nullable EntityReference<LivingEntity> owner;
 
 	public Orb(EntityType<? extends LivingEntity> type, Level level) {
 		super(type, level);
@@ -30,8 +40,39 @@ public class Orb extends AnchoredLivingEntity implements LightSource {
 	}
 
 	@Override
+	public @Nullable EntityReference<LivingEntity> getOwnerReference() {
+		return this.owner;
+	}
+
+	public void setOwner(LivingEntity entity) {
+		this.owner = EntityReference.of(entity);
+	}
+
+	@Override
+	protected void readAdditionalSaveData(final ValueInput input) {
+		super.readAdditionalSaveData(input);
+
+		this.owner = EntityReference.read(input, "owner");
+	}
+
+	@Override
+	protected void addAdditionalSaveData(final ValueOutput output) {
+		super.addAdditionalSaveData(output);
+
+		EntityReference.store(this.owner, output, "owner");
+	}
+
+	@Override
 	public void tick() {
 		super.tick();
+
+		if (this.level().isClientSide()) {
+			return;
+		}
+
+		if (EntityReference.getLivingEntity(this.owner, this.level()) == null) {
+			this.kill((ServerLevel) this.level());
+		}
 
 		if (!this.hasAnchor) {
 			Vec3 velocity = this.getDeltaMovement();
@@ -61,13 +102,26 @@ public class Orb extends AnchoredLivingEntity implements LightSource {
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
 		// POLISH
-		this.playBreakingSound();
+		if (!this.dead) {
+			this.playBreakingSound();
+		}
 
 		return super.hurtServer(level, source, damage);
 	}
 
 	private void playBreakingSound() {
 		this.playSound(ModSounds.ORB_BREAKING, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+	}
+
+	@Override
+	public void die(DamageSource source) {
+		super.die(source);
+
+		this.playBreakingSound();
+
+		if (this.owner != null && this.level().getEntity(this.owner.getUUID()) instanceof CreatureOfTheLight creature) {
+			creature.setPhase(PhaseBossEntity.Phase.STUNNED);
+		}
 	}
 
 	@Override
