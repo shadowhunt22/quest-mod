@@ -14,6 +14,7 @@ import dev.shadowhunter22.registry.ModRegistries;
 import dev.shadowhunter22.server.commands.PartyCommand;
 import dev.shadowhunter22.server.commands.QuestCommand;
 import dev.shadowhunter22.sounds.ModSounds;
+import dev.shadowhunter22.world.block.ModBlocks;
 import dev.shadowhunter22.world.entity.type.ModEntityTypes;
 import dev.shadowhunter22.world.item.ModItems;
 
@@ -44,6 +45,7 @@ public class QuestMod implements ModInitializer {
 		ModSounds.initialize();
 		ModItems.initialize();
 		ModServerPacketListener.register();
+		ModBlocks.register();
 
 		CommandRegistrationCallback.EVENT.register((dispatcher, _, _) -> {
 					PartyCommand.register(dispatcher);
