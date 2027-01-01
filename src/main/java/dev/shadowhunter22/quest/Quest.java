@@ -37,6 +37,7 @@ public class Quest {
 			).apply(instance, Quest::new)
 	);
 
+	public static final Identifier NONE = QuestMod.id("none");
 	public static final Identifier DUNGEON = QuestMod.id("dungeon");
 	public static final Identifier CREATURE_OF_THE_LIGHT = QuestMod.id("creature_of_the_light");
 	public static final Identifier THE_SUNKEN_FORGE = QuestMod.id("the_sunken_forge");

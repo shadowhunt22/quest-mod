@@ -31,6 +31,10 @@ public record QuestPredicateType<T extends QuestCondition>(MapCodec<T> codec) {
 			"has_item", new QuestPredicateType<>(QuestHasItemPredicate.CODEC)
 	);
 
+	public static final QuestPredicateType<QuestCurrentQuestPredicate> CURRENT_QUEST = register(
+			"current_quest", new QuestPredicateType<>(QuestCurrentQuestPredicate.CODEC)
+	);
+
 	public static <T extends QuestCondition> QuestPredicateType<T> register(String id, QuestPredicateType<T> type) {
 		return Registry.register(QuestPredicateType.REGISTRY, QuestMod.id(id), type);
 	}

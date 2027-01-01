@@ -29,16 +29,19 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import org.jspecify.annotations.Nullable;
 
-public record QuestInteraction(List<Entry> entries) {
+public record QuestInteraction(List<Entry> entries, Identifier entityId) {
 	public static final Codec<QuestInteraction> CODEC = RecordCodecBuilder.create(instance ->
 			instance.group(
-					Entry.CODEC.listOf().fieldOf("interactions").forGetter(QuestInteraction::entries)
+					Entry.CODEC.listOf().fieldOf("interactions").forGetter(QuestInteraction::entries),
+					Identifier.CODEC.fieldOf("entity").forGetter(QuestInteraction::entityId)
 			).apply(instance, QuestInteraction::new)
 	);
 
 	public static final StreamCodec<RegistryFriendlyByteBuf, QuestInteraction> STREAM_CODEC = StreamCodec.composite(
 			Entry.ENTRY_LIST_STREAM_CODEC,
 			QuestInteraction::entries,
+			Identifier.STREAM_CODEC,
+			QuestInteraction::entityId,
 			QuestInteraction::new
 	);
 

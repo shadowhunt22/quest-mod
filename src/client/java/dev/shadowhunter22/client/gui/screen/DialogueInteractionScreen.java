@@ -5,20 +5,18 @@
 
 package dev.shadowhunter22.client.gui.screen;
 
-import java.util.List;
 import java.util.Random;
 
 import dev.shadowhunter22.QuestMod;
 import dev.shadowhunter22.network.c2s.InteractionWithInteractableEntityC2SPayload;
 import dev.shadowhunter22.quest.QuestInteraction;
-import dev.shadowhunter22.world.entity.InteractableEntity;
+import dev.shadowhunter22.world.entity.QuestGuideVillager;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -26,9 +24,7 @@ import net.minecraft.world.entity.Entity;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
-public class InteractableEntityScreen extends Screen {
-	private final Entity entity;
-	private final QuestInteraction.Entry interaction;
+public class DialogueInteractionScreen extends AbstractInteractableEntityQuestScreen {
 	private final Random random = new Random();
 
 	private boolean isDoneRenderingOutString = false;
@@ -38,11 +34,8 @@ public class InteractableEntityScreen extends Screen {
 	private long tickCount = 0L;
 	private boolean keyTextureToggle = false;
 
-	public InteractableEntityScreen(Entity entity, QuestInteraction.Entry interaction) {
-		super(Component.empty());
-
-		this.entity = entity;
-		this.interaction = interaction;
+	public DialogueInteractionScreen(Entity entity, QuestInteraction.Entry interaction) {
+		super(entity, interaction);
 
 		this.currentDialogueString = interaction.dialogue().getFirst();
 	}
@@ -107,11 +100,6 @@ public class InteractableEntityScreen extends Screen {
 		}
 
 		// TODO: IF THERE IS AN ACTION, SEND A PACKET TO THE SERVER TO EXECUTE IT
-	}
-
-	@Override
-	public boolean isPauseScreen() {
-		return false;
 	}
 
 	@Override
@@ -195,19 +183,16 @@ public class InteractableEntityScreen extends Screen {
 
 					return true;
 				} else {
-					this.onClose();
+					if (this.entity instanceof QuestGuideVillager) {
+						this.minecraft.gui.setScreen(new StoryStartScreen(this.entity, this.interaction));
+					} else {
+						this.onClose();
+					}
 				}
 
 				break;
 		}
 
 		return super.keyPressed(event);
-	}
-
-	@Override
-	public void onClose() {
-		ClientPlayNetworking.send(new InteractionWithInteractableEntityC2SPayload(this.entity.getUUID(), this.minecraft.player.getUUID(), false));
-
-		super.onClose();
 	}
 }

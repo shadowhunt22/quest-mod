@@ -1,0 +1,15 @@
+{
+    "entity": "quest-mod:quest_guide_villager",
+    "interactions": [
+        {
+            "condition": {
+                "type": "quest-mod:current_quest",
+                "quest": "quest-mod:none"
+            },
+            "dialogue": [
+                "Ah, I see the Aging Monarch has sent you to me!",
+                "Well travellers, I am here to help you get started. As soon as your party is ready, the journey will get on its way!"
+            ]
+        }
+    ]
+}

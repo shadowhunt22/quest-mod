@@ -16,6 +16,14 @@ loom {
 	}
 
 	runs {
+		register("unauthedClient") {
+			inherit(getByName("client"))
+
+			displayName = "Minecraft Client (Not Authed)"
+			runDirectory = file("run/unauthed")
+			generateRunConfig = true
+		}
+
 		configureEach {
 			mixinAgent = true
 		}
@@ -57,4 +65,13 @@ tasks.jar {
 	from("LICENSE") {
 		rename { "${it}_$projectName" }
 	}
+}
+
+tasks.named<net.fabricmc.loom.task.RunGameTask>("runUnauthedClient") {
+	args(
+		"--username", "DevPlayer1",
+		"--uuid", "00000000-0000-0000-0000-000000000000",
+		"--accessToken", "0",
+		"--userType", "legacy"
+	)
 }

@@ -43,7 +43,7 @@ public class Story extends SavedData {
 	);
 
 	@Nullable private Quest currentQuest;
-	int currentQuestProgress;
+	private int currentQuestProgress;
 	private final List<PartyMember> partyMembers;
 	private final Map<Identifier, Quest> quests;
 

@@ -7,6 +7,7 @@ package dev.shadowhunter22.world.entity.type;
 
 import dev.shadowhunter22.world.entity.CreatureOfTheLight;
 import dev.shadowhunter22.world.entity.Orb;
+import dev.shadowhunter22.world.entity.QuestGuideVillager;
 
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 
@@ -16,6 +17,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.allay.Allay;
@@ -36,6 +38,16 @@ public class ModEntityTypes {
 					.eyeHeight(0.36F),
 			Allay.createAttributes()
 					.add(Attributes.ATTACK_DAMAGE, 4.0)
+	);
+
+	public static final EntityType<QuestGuideVillager> QUEST_GUIDE_VILLAGER = register(
+			ModEntityTypeIds.QUEST_GUIDE_VILLAGER,
+			EntityType.Builder.of(QuestGuideVillager::new, MobCategory.MISC)
+					.sized(0.6F, 1.95F)
+					.eyeHeight(1.62F)
+					.clientTrackingRange(10),
+			LivingEntity.createLivingAttributes()
+					.add(Attributes.FOLLOW_RANGE, 32)
 	);
 
 	private static <T extends LivingEntity> EntityType<T> register(ResourceKey<EntityType<?>> key, EntityType.Builder<T> builder) {

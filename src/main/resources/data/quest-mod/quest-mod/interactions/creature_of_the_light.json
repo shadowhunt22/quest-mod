@@ -1,4 +1,5 @@
 {
+    "entity": "quest-mod:creature_of_the_light",
     "interactions": [
         {
             "condition": {
