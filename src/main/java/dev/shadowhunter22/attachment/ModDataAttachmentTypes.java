@@ -15,12 +15,6 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import com.mojang.serialization.Codec;
 
 public class ModDataAttachmentTypes {
-	public static final AttachmentType<Boolean> PLAYER_SWORD_DASHING = AttachmentRegistry.create(
-			QuestMod.id("player_sword_dashing"),
-			builder -> builder
-					.initializer(() -> false)
-	);
-
 	public static final AttachmentType<Integer> PLAYER_SWORD_DASHING_TICKS = AttachmentRegistry.create(
 			QuestMod.id("player_sword_dashing"),
 			builder -> builder
