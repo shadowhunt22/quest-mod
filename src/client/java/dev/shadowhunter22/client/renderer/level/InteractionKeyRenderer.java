@@ -24,6 +24,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
@@ -194,6 +195,10 @@ public class InteractionKeyRenderer {
 				continue;
 			}
 
+			if (!isInteractableEntityWithinView(this.client.player, entity)) {
+				continue;
+			}
+
 			long gameTime = this.client.level.getGameTime();
 			float partialTick = this.client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 
@@ -219,6 +224,13 @@ public class InteractionKeyRenderer {
 
 	public void endFrame() {
 		this.buffer.endFrame();
+	}
+
+	public static boolean isInteractableEntityWithinView(Player player, Entity entity) {
+		Vec3 lookVector = player.getLookAngle().normalize();
+		Vec3 entityLocation = entity.getEyePosition().subtract(player.getEyePosition()).normalize();
+
+		return lookVector.dot(entityLocation) > 0.65 && player.hasLineOfSight(entity);
 	}
 
 	private record State(double x, double y, double z) {

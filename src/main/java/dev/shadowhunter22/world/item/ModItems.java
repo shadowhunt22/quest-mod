@@ -13,9 +13,13 @@ import dev.shadowhunter22.world.block.ModBlocks;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.references.BlockItemId;
+import net.minecraft.references.ItemIds;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.level.block.Block;
 
 public class ModItems {
@@ -26,17 +30,23 @@ public class ModItems {
 
 	public static final Item TRANSLATOR = register(
 			ModItemIds.TRANSLATOR,
-			FolkloreItem::new
+			Item::new
 	);
 
 	public static final Item CHARM_OF_THE_FALLEN = register(
 			ModItemIds.CHARM_OF_THE_FALLEN,
-			FolkloreItem::new
+			CharmOfTheFallenItem::new
 	);
 
 	public static final Item PEDESTAL = registerBlock(
 			ModBlockItemIds.PEDESTAL,
 			ModBlocks.PEDESTAL
+	);
+
+	public static final ToolMaterial LIGHT_BLADE = new ToolMaterial(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1327, 12.0f, 3.5f, 15, ItemTags.DIAMOND_TOOL_MATERIALS);
+
+	public static final Item BLADE_OF_THE_LIVING = register(
+			ModItemIds.BLADE_OF_THE_LIVING, BladeOfTheLivingItem::new, new Item.Properties().sword(LIGHT_BLADE, 3.0F, -1.5f)
 	);
 
 	public static void initialize() {

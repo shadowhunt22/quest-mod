@@ -7,6 +7,7 @@ package dev.shadowhunter22.client.mixin;
 
 import java.util.List;
 
+import dev.shadowhunter22.client.renderer.level.InteractionKeyRenderer;
 import dev.shadowhunter22.network.c2s.InteractionWithInteractableEntityC2SPayload;
 import dev.shadowhunter22.world.entity.InteractableEntity;
 
@@ -16,6 +17,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Debug;
@@ -49,7 +51,11 @@ public class MinecraftMixin {
 		if (original) {
 			Entity interactableEntity = this.findInteractableEntity();
 
-			if (interactableEntity != null && ((InteractableEntity) interactableEntity).isInteractable()) {
+			if (interactableEntity == null || !((InteractableEntity) interactableEntity).isInteractable()) {
+				return original;
+			}
+
+			if (InteractionKeyRenderer.isInteractableEntityWithinView(this.player, interactableEntity)) {
 				ClientPlayNetworking.send(new InteractionWithInteractableEntityC2SPayload(interactableEntity.getUUID(), this.player.getUUID(), true));
 
 				return false;
@@ -60,8 +66,7 @@ public class MinecraftMixin {
 	}
 
 	@Unique
-	@Nullable
-	private Entity findInteractableEntity() {
+	private @Nullable Entity findInteractableEntity() {
 		List<Entity> entities = this.level.getEntities(this.player, this.player.getBoundingBox().inflate(2));
 
 		if (entities.isEmpty()) {

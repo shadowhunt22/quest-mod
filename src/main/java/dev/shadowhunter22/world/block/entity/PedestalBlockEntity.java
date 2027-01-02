@@ -10,12 +10,14 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.Containers;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -74,11 +76,21 @@ public class PedestalBlockEntity extends BlockEntity {
 		entity.currentSpin += 2.5f;
 	}
 
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		Containers.dropContents(this.level, this.worldPosition, NonNullList.withSize(1, this.item.getDefaultInstance()));
+	}
+
 	public Item getItem() {
 		return this.item;
 	}
 
 	public void setItem(Item item) {
 		this.item = item;
+
+		if (item == Items.AIR) {
+			this.oldSpin = 0.0f;
+			this.currentSpin = 0.0f;
+		}
 	}
 }

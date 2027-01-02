@@ -5,6 +5,9 @@
 
 package dev.shadowhunter22;
 
+import java.util.List;
+
+import dev.shadowhunter22.attachment.ModDataAttachmentTypes;
 import dev.shadowhunter22.network.ModServerPacketListener;
 import dev.shadowhunter22.quest.Quest;
 import dev.shadowhunter22.quest.QuestContext;
@@ -21,13 +24,19 @@ import dev.shadowhunter22.world.item.ModItems;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.BlockEvents;
 
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,6 +55,7 @@ public class QuestMod implements ModInitializer {
 		ModItems.initialize();
 		ModServerPacketListener.register();
 		ModBlocks.register();
+		ModDataAttachmentTypes.initialize();
 
 		CommandRegistrationCallback.EVENT.register((dispatcher, _, _) -> {
 					PartyCommand.register(dispatcher);
@@ -94,6 +104,35 @@ public class QuestMod implements ModInitializer {
 			}
 
 			return null;
+		});
+
+		ServerTickEvents.END_LEVEL_TICK.register(level -> {
+			for (ServerPlayer player : level.players()) {
+				int dashTicks = player.getAttachedOrElse(ModDataAttachmentTypes.PLAYER_SWORD_DASHING_TICKS, 0);
+
+				if (player.onGround() && dashTicks > 0) {
+					player.setAttached(ModDataAttachmentTypes.PLAYER_SWORD_DASHING_TICKS, 0);
+
+					continue;
+				}
+
+				if (dashTicks > 0) {
+					player.fallDistance = 0.0f;
+
+					AABB hitBox = player.getBoundingBox().inflate(0.5);
+
+					List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, hitBox, entity -> entity != player && entity.isAlive());
+
+					for (LivingEntity entity : entities) {
+						entity.hurtServer(level, player.damageSources().playerAttack(player), 4.5f);
+
+						Vec3 knockback = player.getDeltaMovement().normalize().scale(0.38);
+						entity.push(knockback.x, 0.13, knockback.z);
+					}
+
+					player.setAttached(ModDataAttachmentTypes.PLAYER_SWORD_DASHING_TICKS, dashTicks - 1);
+				}
+			}
 		});
 
 		LOGGER.info("Successfully loaded {}!", MOD_ID);
